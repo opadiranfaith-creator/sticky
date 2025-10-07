@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sticky Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffd6eb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '✨';
+            position: absolute;
+            font-size: 30px;
+            animation: sparkle 3s infinite;
+            left: 10%;
+            top: 10%;
+        }
+
+        body::after {
+            content: '💖';
+            position: absolute;
+            font-size: 25px;
+            animation: sparkle 3s infinite 1.5s;
+            right: 15%;
+            top: 20%;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(1) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #d946a6;
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(217, 70, 166, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .add-note-btn {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+        }
+
+        .add-note-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.6);
+        }
+
+        .add-note-btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .notes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .note {
+            background: linear-gradient(135deg, #ffb3d9 0%, #ffc9e3 100%);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.3);
+            position: relative;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transition: all 0.3s ease;
+            border: 2px solid #ff69b4;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .note:hover {
+            transform: translateY(-5px) rotate(1deg);
+            box-shadow: 0 12px 30px rgba(255, 105, 180, 0.4);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .note-title {
+            color: #d4af37;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(212, 175, 55, 0.3);
+        }
+
+        .delete-btn {
+            background: #ff1493;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: #ff69b4;
+            transform: rotate(90deg) scale(1.2);
+        }
+
+        .note-content {
+            color: #d4af37;
+            line-height: 1.8;
+            font-size: 1em;
+            min-height: 100px;
+        }
+
+        .note-content ul {
+            list-style: none;
+            padding-left: 5px;
+        }
+
+        .note-content li {
+            margin: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .note-content li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: #d4af37;
+            font-size: 1.2em;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            padding: 10px;
+            color: #d4af37;
+            font-family: 'Comic Sans MS', cursive;
+            font-size: 1em;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea::placeholder {
+            color: #d4af37;
+            opacity: 0.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ff69b4;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.3);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: #d4af37;
+            font-family: 'Comic Sans MS', cursive;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"]::placeholder {
+            color: #d4af37;
+            opacity: 0.6;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ff69b4;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.3);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(212, 175, 55, 0.6);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #d946a6;
+            font-size: 1.5em;
+            margin-top: 50px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✨ My Sticky Notes ✨</h1>
+        <button class="add-note-btn" onclick="addNote()">+ Add New Note</button>
+    </div>
+    <div class="notes-container" id="notesContainer"></div>
+
+    <script>
+        let notes = [];
+        let noteIdCounter = 0;
+
+        function addNote() {
+            const note = {
+                id: noteIdCounter++,
+                title: '',
+                content: '',
+                isEditing: true
+            };
+            notes.push(note);
+            renderNotes();
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            renderNotes();
+        }
+
+        function saveNote(id) {
+            const titleInput = document.getElementById(`title-${id}`);
+            const contentInput = document.getElementById(`content-${id}`);
+            
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                note.title = titleInput.value || 'Untitled Note';
+                note.content = contentInput.value;
+                note.isEditing = false;
+                renderNotes();
+            }
+        }
+
+        function editNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                note.isEditing = true;
+                renderNotes();
+            }
+        }
+
+        function formatContent(content) {
+            const lines = content.split('\n').filter(line => line.trim());
+            if (lines.length === 0) return '<p style="color: #d4af37; opacity: 0.6;">No content yet...</p>';
+            
+            return '<ul>' + lines.map(line => 
+                `<li>${line.replace(/^[-•*]\s*/, '')}</li>`
+            ).join('') + '</ul>';
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            
+            if (notes.length === 0) {
+                container.innerHTML = '<div class="empty-state">Click "Add New Note" to create your first sticky note! 💕</div>';
+                return;
+            }
+
+            container.innerHTML = notes.map(note => {
+                if (note.isEditing) {
+                    return `
+                        <div class="note">
+                            <div class="note-header">
+                                <span class="note-title">✏️ Editing...</span>
+                                <button class="delete-btn" onclick="deleteNote(${note.id})">×</button>
+                            </div>
+                            <input type="text" id="title-${note.id}" placeholder="Note title..." value="${note.title}">
+                            <textarea id="content-${note.id}" placeholder="Add your notes here...&#10;Each line becomes a bullet point! ✨">${note.content}</textarea>
+                            <button class="save-btn" onclick="saveNote(${note.id})">💾 Save Note</button>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="note" ondblclick="editNote(${note.id})">
+                            <div class="note-header">
+                                <span class="note-title">${note.title}</span>
+                                <button class="delete-btn" onclick="deleteNote(${note.id})">×</button>
+                            </div>
+                            <div class="note-content">
+                                ${formatContent(note.content)}
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // Initialize
+        renderNotes();
+    </script>
+</body>
+</html>
